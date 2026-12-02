@@ -1229,6 +1229,8 @@ policyExclude:
         kind: ValidatingPolicy
       - name: disallow-host-path
         kind: ValidatingPolicy
+      - name: disallow-host-ports
+        kind: ValidatingPolicy
       - name: disallow-privileged-containers
         kind: ValidatingPolicy
     matchConditions:
@@ -1283,11 +1285,27 @@ policyExclude:
         kind: ValidatingPolicy
       - name: disallow-host-path
         kind: ValidatingPolicy
+      - name: disallow-host-ports
+        kind: ValidatingPolicy
       - name: disallow-privileged-containers
         kind: ValidatingPolicy
     matchConditions:
       - name: skip-by-name-and-namespace
         expression: "object.metadata.name.startsWith('efs-csi-node') && object.metadata.namespace == 'kube-system'"
+- apiVersion: policies.kyverno.io/v1
+  kind: PolicyException
+  metadata:
+    name: eks-efs-csi-controller
+    namespace: infra-kyverno
+    annotations:
+      helm.sh/resource-policy: keep
+  spec:
+    policyRefs:
+      - name: disallow-privileged-containers
+        kind: ValidatingPolicy
+    matchConditions:
+      - name: skip-by-name-and-namespace
+        expression: "object.metadata.name.startsWith('efs-csi-controller') && object.metadata.namespace == 'kube-system'"
 - apiVersion: policies.kyverno.io/v1
   kind: PolicyException
   metadata:
