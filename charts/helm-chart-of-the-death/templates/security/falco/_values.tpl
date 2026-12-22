@@ -225,6 +225,20 @@ customRules:
           )
         )
     {{- end }}
+    {{- if include "common.used" .Values.components.database.opensearchOperator }}
+    - macro: k8s_containers
+      override:
+        condition: append
+      condition: |
+        or (
+          k8s.ns.name = "{{ .Values.components.database.opensearchOperator.namespace}}"
+          and container.image.repository in (
+            opensearchproject/opensearch-operator,
+            docker.io/opensearchproject/opensearch-operator,
+            mirror.gcr.io/opensearchproject/opensearch-operator
+          )
+        )
+    {{- end }}
     {{- if include "common.used" .Values.components.security.externalSecrets }}
     - macro: k8s_containers
       override:

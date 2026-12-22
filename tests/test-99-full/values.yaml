@@ -248,6 +248,13 @@ components:
         agent:
           serverURL: "https://fake.address.example"
           token: "test_token"
+
+  database:
+    opensearchOperator:
+      managed: true
+      helmResourcePolicyKeep: true
+      namespace: opensearch-operator
+
   audit:
     popeye:
       managed: true
