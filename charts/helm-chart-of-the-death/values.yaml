@@ -73,6 +73,8 @@ repositories:
     url: https://kubernetes.github.io/ingress-nginx
   - name: kyverno
     url: https://kyverno.github.io/kyverno/
+  - name: opensearch
+    url: https://opensearch-project.github.io/opensearch-k8s-operator/
   - name: opentelemetry
     url: https://open-telemetry.github.io/opentelemetry-helm-charts
   - name: prometheus-community
@@ -699,6 +701,19 @@ components:
         name: plugin-barman-cloud
         version: "0.9.0"
         repository: cnpg
+      release:
+        timeout: 5m
+      values: {}
+
+    opensearchOperator:
+      managed: false
+      used: false
+      helmResourcePolicyKeep: true
+      namespace: opensearch-operator
+      chart:
+        name: opensearch-operator
+        version: "3.0.14"
+        repository: opensearch
       release:
         timeout: 5m
       values: {}

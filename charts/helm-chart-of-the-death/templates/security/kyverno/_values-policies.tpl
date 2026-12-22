@@ -334,6 +334,16 @@ disallow-privileged-containers:
       - "falco-*"
       - "infra-falco-falco-*"
   {{- end }}
+  {{- if include "common.used" .Values.components.database.opensearchOperator }}
+  # privileged init container init-sysctl, when setVMMaxMapCount is enabled on an OpenSearchCluster
+  - resources:
+      kinds:
+      - StatefulSet
+      - Pod
+      selector:
+        matchLabels:
+          opensearch.org/opensearch-cluster: "*"
+  {{- end }}
   {{- if eq .Values.cloudProvider "scw" }}
   - resources:
       namespaces:
@@ -698,6 +708,35 @@ policyExclude:
       - name: skip-by-name-and-namespace
         expression: "object.metadata.name.startsWith('rook-ceph.rbd.csi.ceph.com-nodeplugin') && object.metadata.namespace == '{{ .Values.components.storage.rook.namespace }}'"
 {{- end }}
+
+{{- if include "common.used" .Values.components.database.opensearchOperator }}
+# OpenSearchCluster with spec.general.setVMMaxMapCount: true have a privileged init container.
+# Clusters can be in any namespace: match on the operator label, and only allow this init container.
+- apiVersion: policies.kyverno.io/v1
+  kind: PolicyException
+  metadata:
+    name: opensearch-init-sysctl
+    namespace: infra-kyverno
+    annotations:
+      helm.sh/resource-policy: keep
+  spec:
+    policyRefs:
+      - name: disallow-privileged-containers
+        kind: ValidatingPolicy
+    matchConditions:
+      - name: skip-by-label
+        expression: "'opensearch.org/opensearch-cluster' in object.metadata.?labels.orValue({})"
+      - name: only-init-sysctl-is-privileged
+        expression: >-
+          [object.kind == 'Pod' ? object.spec : object.spec.template.spec].all(spec,
+            (spec.containers + spec.?ephemeralContainers.orValue([])).all(c, !c.?securityContext.?privileged.orValue(false))
+            && spec.?initContainers.orValue([]).all(c,
+              !c.?securityContext.?privileged.orValue(false)
+              || (c.name == 'init-sysctl' && c.?command.orValue([]) == ['sysctl', '-w', 'vm.max_map_count=262144'])
+            )
+          )
+{{- end }}
+
 
 {{- if include "common.used" .Values.components.monitoring.datadog }}
 - apiVersion: policies.kyverno.io/v1
