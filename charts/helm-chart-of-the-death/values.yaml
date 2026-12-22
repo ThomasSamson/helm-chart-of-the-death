@@ -81,6 +81,8 @@ repositories:
     url: https://helm.scw.cloud/
   - name: stevehipwell
     url: https://stevehipwell.github.io/helm-charts/
+  - name: thomassamson-charts
+    url: oci://ghcr.io/thomassamson/charts
   - name: vmware-tanzu
     url: https://vmware-tanzu.github.io/helm-charts
 
@@ -94,7 +96,7 @@ components:
       namespace: kube-system
       chart:
         name: cilium
-        version: "1.20.5"
+        version: "1.20.6"
         repository: cilium
       release:
         timeout: 30m
@@ -118,7 +120,7 @@ components:
       namespace: infra-argocd
       chart:
         name: argo-cd
-        version: "10.20.2"
+        version: "10.20.12"
         repository: argo
       issuer: letsencrypt-production
       release:
@@ -178,7 +180,7 @@ components:
       namespace: infra-argocd
       chart:
         name: argocd-image-updater
-        version: "1.5.0"
+        version: "1.5.4"
         repository: argo
       values: {}
 
@@ -202,8 +204,8 @@ components:
           image:
             registry: ghcr.io
             image: cooptilleuls/ingress-nginx-controller
-            tag: v1.15.17
-            digest: sha256:099c65169a6e158751e23ea463a8e9f4fd0c4cb567ebf3ab135592a850c86c9e
+            tag: v1.15.21
+            digest: sha256:37aa1bb540d59426484bb8bec78ee19caedc4fe7d1da9a4b935f32962799b260
 
 
   monitoring:
@@ -214,7 +216,7 @@ components:
       helmResourcePolicyKeep: true
       chart:
         name: datadog
-        version: "3.279.0"
+        version: "3.291.1"
         repository: datadog
       release:
         timeout: 5m
@@ -230,7 +232,7 @@ components:
       helmResourcePolicyKeep: true
       chart:
         name: keda
-        version: "2.21.1"
+        version: "2.21.2"
         repository: kedacore
       release:
         timeout: 5m
@@ -243,7 +245,7 @@ components:
       helmResourcePolicyKeep: true
       chart:
         name: kube-prometheus-stack
-        version: "94.4.0"
+        version: "96.9.1"
         repository: prometheus-community
       excludeFromBackup: true
       release:
@@ -349,7 +351,7 @@ components:
       helmResourcePolicyKeep: true
       chart:
         name: loki
-        version: "21.6.4"
+        version: "22.6.0"
         repository: grafana-community
       excludeFromBackup: true
       release:
@@ -387,7 +389,7 @@ components:
       helmResourcePolicyKeep: true
       chart:
         name: k8s-monitoring
-        version: "4.6.2"
+        version: "4.6.4"
         repository: grafana
       release:
         timeout: 5m
@@ -401,7 +403,7 @@ components:
       namespace: infra-opentelemetry
       chart:
         name: opentelemetry-operator
-        version: "0.130.0"
+        version: "0.132.0"
         repository: opentelemetry
       release:
         timeout: 5m
@@ -427,7 +429,7 @@ components:
       namespace: infra-x509
       chart:
         name: x509-certificate-exporter
-        version: "4.2.4"
+        version: "4.2.7"
         repository: enix
       release:
         timeout: 10m
@@ -467,7 +469,7 @@ components:
       namespace: infra-smartctl-exporter
       chart:
         name: prometheus-smartctl-exporter
-        version: "0.19"
+        version: "0.20"
         repository: prometheus-community
       release:
         timeout: 10m
@@ -487,7 +489,7 @@ components:
       namespace: infra-blackbox-exporter
       chart:
         name: prometheus-blackbox-exporter
-        version: "12.0.0"
+        version: "12.1.1"
         repository: prometheus-community
       release:
         timeout: 5m
@@ -500,7 +502,7 @@ components:
       namespace: infra-prometheus
       chart:
         name: prometheus-postgres-exporter
-        version: "8.3.0"
+        version: "8.4.0"
         repository: prometheus-community
       release:
         timeout: 5m
@@ -515,15 +517,21 @@ components:
       namespace: infra-velero
       chart:
         name: velero
-        version: "12.2.5"
+        version: "12.2.6"
         repository: vmware-tanzu
       release:
         timeout: 10m
       config:
         # bucket: "change_me"
         # aws:
-        #   roleArn: "change_me"
         #   region: "change_me"
+        #   # S3 compatible endpoint (hostname only), e.g. s3.fr-par.scw.cloud. Unset on AWS
+        #   endpoint: "change_me"
+        #   # cloudProvider aws only: IAM role used via IRSA (no cloud-credentials secret).
+        #   # Its trust policy must allow system:serviceaccount:<namespace>:<kubernetesServiceAccount>
+        #   roleArn: "arn:aws:iam::<account>:role/<role>"
+        #   # KSA annotated with the role (default: velero)
+        #   kubernetesServiceAccount: velero
         # gcp:
         #   # Google Service Account lie au KSA velero (Workload Identity)
         #   serviceAccount: "velero@<project>.iam.gserviceaccount.com"
@@ -544,7 +552,7 @@ components:
       namespace: infra-cert-manager
       chart:
         name: cert-manager
-        version: "v1.21.3"
+        version: "v1.22.0"
         repository: jetstack
       release:
         timeout: 5m
@@ -575,7 +583,7 @@ components:
       namespace: infra-external-secrets
       chart:
         name: external-secrets
-        version: "2.15.0"
+        version: "3.0.0"
         repository: external-secrets
       release:
         timeout: 5m
@@ -633,6 +641,24 @@ components:
         timeout: 10m
       values: {}
 
+    wardpod:
+      managed: false
+      used: false
+      helmResourcePolicyKeep: true
+      namespace: infra-wardpod
+      chart:
+        name: wardpod-agent
+        version: "0.8.44"
+        repository: thomassamson-charts
+      release:
+        timeout: 10m
+      values: {}
+      # agent:
+      #   serverURL: https://your_client_slug.wardpod.com
+      #   existingSecret: wardpod-agent
+      #   # or
+      #   token: "your_token"
+
   audit:
     popeye:
       managed: false
@@ -659,7 +685,7 @@ components:
       namespace: cnpg-operator
       chart:
         name: cloudnative-pg
-        version: "0.29.2"
+        version: "0.30.0"
         repository: cnpg
       release:
         timeout: 5m

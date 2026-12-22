@@ -35,6 +35,9 @@ podLogsViaLoki:
 nodeLogs:
   enabled: true
   collector: alloy-logs
+  journal:
+    # do not re-read 8 hours by default
+    maxAge: 10m
 
 
 
@@ -101,9 +104,9 @@ collectors:
       resources:
         requests:
           cpu: 20m
-          memory: 100M
-        limits:
           memory: 150M
+        limits:
+          memory: 300M
 
 
 destinations:
