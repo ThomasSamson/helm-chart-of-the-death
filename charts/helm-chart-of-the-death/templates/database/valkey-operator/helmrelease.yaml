@@ -1,0 +1,24 @@
+{{- $me := .Values.components.database.valkeyOperator }}
+{{- if include "common.managed" $me }}
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: valkey-operator
+  namespace: {{ $me.namespace }}
+  annotations:
+    {{- if $me.helmResourcePolicyKeep }}
+    helm.sh/resource-policy: keep
+    {{- end }}
+spec:
+  {{- if include "common.managed" .Values.components.monitoring.kubePrometheusStack }}
+  # ServiceMonitor CRD
+  dependsOn:
+    - name: prometheus
+      namespace: {{ .Values.components.monitoring.kubePrometheusStack.namespace }}
+  {{- end }}
+  # include common.fluxcd.release
+  {{- include "common.fluxcd.release" (list $ $me) | nindent 2 }}
+  {{- include "common.fluxcd.chartSpec" (list $ $me) | nindent 2 }}
+  values:
+    {{- include "database.valkeyOperator.mergedValues" . | nindent 4 }}
+{{- end }}

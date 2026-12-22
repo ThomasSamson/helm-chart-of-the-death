@@ -239,6 +239,18 @@ customRules:
           )
         )
     {{- end }}
+    {{- if include "common.used" .Values.components.database.valkeyOperator }}
+    - macro: k8s_containers
+      override:
+        condition: append
+      condition: |
+        or (
+          k8s.ns.name = "{{ .Values.components.database.valkeyOperator.namespace}}"
+          and container.image.repository in (
+            ghcr.io/valkey-io/valkey-operator
+          )
+        )
+    {{- end }}
     {{- if include "common.used" .Values.components.security.externalSecrets }}
     - macro: k8s_containers
       override:

@@ -65,6 +65,7 @@ jobs:
         - "test-13-aws"
         - "test-30-wardpod"
         - "test-40-opensearch-operator"
+        - "test-41-valkey-operator"
         runson:
         - ubuntu-24.04
         - ubuntu-24.04-arm

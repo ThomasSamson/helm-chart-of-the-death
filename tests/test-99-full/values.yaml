@@ -212,7 +212,6 @@ components:
     velero:
       managed: true
       helmResourcePolicyKeep: true
-      namespace: infra-velero
       config:
         bucket: test
         aws:
@@ -222,15 +221,12 @@ components:
     certManager:
       managed: true
       helmResourcePolicyKeep: true
-      namespace: infra-cert-manager
     externalSecrets:
       managed: true
       helmResourcePolicyKeep: true
-      namespace: infra-external-secrets
     kyverno:
       managed: true
       helmResourcePolicyKeep: true
-      namespace: infra-kyverno
       values: {}
       policyExclude:
         other:
@@ -249,11 +245,9 @@ components:
     falco:
       managed: true
       helmResourcePolicyKeep: true
-      namespace: infra-falco
     trivy:
       managed: true
       helmResourcePolicyKeep: true
-      namespace: infra-trivy
     wardpod:
       managed: true
       values:
@@ -262,10 +256,16 @@ components:
           token: "test_token"
 
   database:
+    cnpg:
+      managed: true
+    cnpgPluginBarmanCloud:
+      managed: true
     opensearchOperator:
       managed: true
       helmResourcePolicyKeep: true
-      namespace: opensearch-operator
+    valkeyOperator:
+      managed: true
+      helmResourcePolicyKeep: true
 
   audit:
     popeye:
