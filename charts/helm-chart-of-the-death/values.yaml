@@ -750,7 +750,7 @@ components:
       managed: false
       used: false
       helmResourcePolicyKeep: true
-      namespace: valkey-operator
+      namespace: infra-valkey-operator
       chart:
         name: valkey-operator
         version: "0.10.1"
