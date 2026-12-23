@@ -1,3 +1,12 @@
+{{- define "backup.velero.monitorDelay" }}
+{{- if .Values.maintenance.weekendShutdown -}}
+3
+{{- else -}}
+1
+{{- end }}
+{{- end }}
+
+
 {{/* default values */}}
 {{- define "backup.velero.defaultValues" }}
 {{- $me := .Values.components.backup.velero }}
@@ -247,12 +256,12 @@ metrics:
         annotations:
           summary: 'At least one Velero backup deletion failure on schedule {{ "{{" }} $labels.schedule }}'
       - alert: VeleroMissingSchedule
-        expr: sum(rate(velero_backup_attempt_total{schedule=~".+"}[1d])) by (schedule) == 0
+        expr: sum(rate(velero_backup_attempt_total{schedule=~".+"}[{{ include "backup.velero.monitorDelay" . }}d])) by (schedule) == 0
         for: 3m
         labels:
           severity: critical_tomorrow
         annotations:
-          summary: 'No Velero backup since one day on schedule {{ "{{" }} $labels.schedule }}'
+          summary: 'No Velero backup since {{ include "backup.velero.monitorDelay" . }} day on schedule {{ "{{" }} $labels.schedule }}'
 {{- end }}
 
 {{/* merged values : default + user  */}}
