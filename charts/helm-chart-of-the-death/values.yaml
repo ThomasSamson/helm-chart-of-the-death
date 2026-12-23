@@ -93,6 +93,8 @@ repositories:
     url: https://stevehipwell.github.io/helm-charts/
   - name: thomassamson-charts
     url: oci://ghcr.io/thomassamson/charts
+  - name: valkey
+    url: https://valkey.io/valkey-helm/
   - name: vmware-tanzu
     url: https://vmware-tanzu.github.io/helm-charts
 
@@ -740,6 +742,19 @@ components:
         name: opensearch-operator
         version: "3.0.14"
         repository: opensearch
+      release:
+        timeout: 5m
+      values: {}
+
+    valkeyOperator:
+      managed: false
+      used: false
+      helmResourcePolicyKeep: true
+      namespace: infra-valkey-operator
+      chart:
+        name: valkey-operator
+        version: "0.10.1"
+        repository: valkey
       release:
         timeout: 5m
       values: {}
